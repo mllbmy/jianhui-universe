@@ -1,0 +1,58 @@
+@font-face{font-family:CosmicSerif;src:url(assets/fonts/cinema-display.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{--display:CosmicSerif,CosmicText,serif;--side:clamp(24px,5vw,90px)}
+.signature>span:first-child,.cover-masthead span:first-child{font-family:Manrope,sans-serif;font-weight:700;letter-spacing:-.05em}
+.signature-cn{font-family:CosmicText,sans-serif}
+.is-opening .launch{background:linear-gradient(90deg,transparent 35%,#02081430 62%,#02081499);overflow:hidden}
+.cover-masthead{border:0;padding-top:8px}
+.cover-masthead span:last-child{font-size:11px;letter-spacing:.12em;opacity:.75}
+.launch .launch-copy{width:clamp(230px,24vw,310px);max-width:310px;right:8%;top:53%;opacity:0;transition:opacity 1.3s ease}
+.cover-settled .launch-copy,.fallback .launch-copy{opacity:1}
+.launch-copy h1{font-family:CosmicSerif,serif;font-size:clamp(32px,3vw,48px);font-weight:800;letter-spacing:.06em;line-height:1.4;margin:0 0 17px}
+.launch-copy .cover-role{font-family:CosmicText,sans-serif;font-size:12px;line-height:1.9;letter-spacing:.1em;color:#b6cde2;font-weight:400}
+.cover-actions{margin-top:26px}
+.cover-actions #enter-universe{--mx:50%;--my:50%;position:relative;isolation:isolate;min-width:196px;min-height:54px;padding:0 28px;border:1px solid #bdedff85;border-radius:40px;color:#e9f9ff;background:radial-gradient(ellipse at var(--mx) var(--my),#699eea85,transparent 65%),linear-gradient(115deg,#0c254d,#247f99,#3f3c83,#15334f);background-size:100% 100%,260% 100%;animation:button-current 7s ease-in-out infinite;box-shadow:0 12px 40px -12px #279bde75,inset 0 1px 12px #b6efff26;text-shadow:0 2px 9px #081d3f;font-family:CosmicText,sans-serif;font-size:13px;letter-spacing:.12em;font-weight:500;gap:26px;transform:perspective(600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,border-color .3s,box-shadow .4s}
+.cover-actions #enter-universe:before{content:'';position:absolute;inset:-6px;border:1px solid #89d8ff20;border-radius:inherit;pointer-events:none}
+.cover-actions #enter-universe:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 25%,#d3f4ff25 49%,transparent 70%);background-size:250% 100%;animation:button-sheen 5s ease-in-out infinite;pointer-events:none}
+.cover-actions #enter-universe:hover{background-color:#287ba3;border-color:#d6f6ff;box-shadow:0 16px 60px -9px #239df6a0,inset 0 1px 18px #c9f6ff55}
+#enter-universe>span:not(.button-dust),#enter-universe>svg{position:relative;z-index:2;pointer-events:none}
+#enter-universe svg{transition:transform .4s}#enter-universe:hover svg{transform:translateX(5px)}
+.button-dust{position:absolute;inset:-20px;pointer-events:none;z-index:1}
+.button-dust i{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:#d6f7ff;box-shadow:0 0 6px 1px #6bcaff;animation:button-particle var(--life) var(--delay) ease-in-out infinite}
+#enter-universe:hover .button-dust i{width:3px;height:3px;animation-duration:1.8s}
+.masthead{height:82px;border-bottom-color:#b3dbff12}.masthead nav{gap:30px}.masthead nav button{font-size:12px;font-weight:400}
+.story{width:min(30vw,420px);left:var(--side);top:51%;max-height:calc(100dvh - 190px)}
+.story h1{font-family:CosmicSerif,CosmicText,serif;font-size:clamp(32px,3.5vw,54px);font-weight:800;line-height:1.43;letter-spacing:-.025em;margin-bottom:24px;text-wrap:balance}
+.story h1 .en{font-family:Manrope,sans-serif;font-weight:600}
+.story .chapter{display:none}.story .description{font-size:13px;line-height:1.9;color:#b3c9dd;font-weight:400}
+.story .achievement{font-size:11px;line-height:1.9;color:#bad9ed;padding-top:17px;margin-bottom:25px;font-weight:400}
+.story .footnote{font-size:10px;line-height:1.9;color:#98b1c9;font-weight:400}
+.story-actions{gap:20px;flex-wrap:wrap}.story-actions .primary{border:1px solid #c4e8fc55;background:#102b4266;color:#e3f3ff;border-radius:28px;font-size:12px;font-weight:400;padding:0 20px;gap:18px}.story-actions .primary:hover{background:#31597399}.story-actions .quiet{font-size:11px}
+.reading-shade{background:linear-gradient(90deg,#03060fc9 0,#03060f65 25%,transparent 44%)}
+.world-label{background:transparent;border:0;border-radius:0;padding:12px 15px;font-size:11px;font-weight:400;letter-spacing:.08em;color:#d1e8f7;text-shadow:0 2px 9px #020611;transition:color .3s,background .3s;min-height:44px}
+.world-label:before{width:3px;height:3px}.world-label:after{content:'';position:absolute;left:50%;bottom:100%;height:17px;width:1px;background:linear-gradient(transparent,#b4dfff60)}
+.world-label:hover,.world-label:focus-visible{background:#152d4966;color:white}.system-label{background:#071224b8;border:1px solid #95d8ff30;border-radius:30px}.system-label:after{display:none}
+.planet-caption{left:auto;right:9%;bottom:14%;gap:8px;opacity:.65}.planet-caption span:first-child{display:none}.planet-caption span:last-child{font-size:10px}
+.flightbar{height:75px}.flight-status #flight-count{font-variant-numeric:tabular-nums}.is-flying .story{pointer-events:none}.is-flying .planet-caption{opacity:0}
+.fallback .launch{background:radial-gradient(ellipse at 20% 30%,#19486e,#020714 65%)}
+.certificate-controls .cert-play,.certificate-controls .cert-wide{font-family:var(--text);font-size:12px;line-height:1.4;font-weight:400;white-space:nowrap}
+@keyframes button-current{0%,100%{background-position:0 0,0 50%}50%{background-position:0 0,100% 50%}}
+@keyframes button-sheen{0%,20%{background-position:150% 0}80%,100%{background-position:-80% 0}}
+@keyframes button-particle{0%,100%{transform:translate3d(-8px,12px,0) scale(.3);opacity:0}40%{opacity:.85}80%{transform:translate3d(12px,-15px,0) scale(1);opacity:0}}
+@media(min-width:1600px){.story h1{font-size:56px}.story .description{font-size:15px}.story .achievement{font-size:12px}}
+@media(max-width:900px) and (min-width:701px){.launch .launch-copy{right:5%;width:30vw}.story{width:34vw}.story h1{font-size:35px}.story-actions{gap:8px}}
+@media(max-width:700px) and (orientation:portrait){
+ .is-opening .launch{background:linear-gradient(0deg,#020914e8 0%,#02091499 28%,transparent 65%);padding-bottom:max(60px,env(safe-area-inset-bottom));align-items:flex-end}
+ .launch .launch-copy{width:auto;max-width:none;right:auto;top:auto;margin:0 var(--side);text-align:left}
+ .launch-copy h1{font-size:32px;margin-bottom:11px}.launch-copy .cover-role{font-size:11px;line-height:1.9}.cover-actions{margin-top:26px}.cover-actions #enter-universe{min-height:56px;min-width:206px}
+ .story{top:auto;bottom:84px;left:var(--side);right:var(--side);width:auto;max-height:44dvh;transform:none}
+ .story h1{font-size:29px;line-height:1.35;margin-bottom:12px}.story h1 br{display:none}.story .description{font-size:12px;line-height:1.75;margin-bottom:12px}.story .achievement{font-size:10px;margin-bottom:14px;padding-top:10px}.story .footnote{display:none}.story-actions{gap:16px}.story-actions .primary{font-size:11px}.section-links{display:none}
+ .reading-shade{background:linear-gradient(0deg,#03060ff5 0,#03060fe8 23%,#03060f80 42%,transparent 60%)}
+ .masthead{height:70px}.flightbar{height:66px}.world-label{font-size:10px;padding:8px;letter-spacing:0}.planet-caption{display:none}
+}
+@media(max-height:600px) and (orientation:landscape){.launch .launch-copy{top:55%}.launch-copy h1{font-size:36px;margin-bottom:10px}.cover-actions{margin-top:22px}.cover-actions #enter-universe{min-height:49px}.story{top:66px;bottom:64px;transform:none;max-height:calc(100dvh - 130px);width:36vw}.story h1{font-size:25px;margin-bottom:9px}.story .description{font-size:11px;margin-bottom:10px}.story .achievement{margin-bottom:12px;padding-top:9px}.story-actions{gap:12px}.story-actions .primary{font-size:10px;padding:0 13px;gap:10px}.story .footnote{display:none}.masthead{height:50px}.flightbar{height:50px}}
+@media(prefers-reduced-motion:reduce){.launch .launch-copy{opacity:1;transition:none}.cover-actions #enter-universe,.cover-actions #enter-universe:after,.button-dust i{animation:none!important;transform:none!important}.button-dust i{opacity:.5}}
+
+/* Labels settle with the camera instead of appearing at full opacity. */
+.world-label:not([hidden]){animation:label-arrival .28s ease-out both}
+@keyframes label-arrival{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.world-label:not([hidden]){animation:none}}
