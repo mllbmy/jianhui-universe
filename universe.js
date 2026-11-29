@@ -3,8 +3,8 @@ import * as THREE from './assets/vendor/three.module.min.js';
 import {systems} from './content.js?v=personal-1';
 import {certificateGallery,projectExhibit} from './exhibits.js?v=personal-2';
 import {createWaterIntro} from './water-intro.js?v=restored-3';
-import {createFlightPath,createFlightDust} from './space-flight.js?v=space-4';
-import {createGalaxy,createPlanet,createWarp} from './cinematic.js?v=space-4';
+import {createFlightPath,createFlightDust} from './space-flight.js?v=space-5';
+import {createGalaxy,createPlanet,createWarp} from './cinematic.js?v=space-5';
 import {bindExploreButton} from './explore-button.js?v=cinema-1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), gs=GSAP.gsap;
@@ -14,7 +14,7 @@ const meshes=[],labels=[],satellites=[],animated=[],dustUniforms=[],projected=ne
 let water=null,entering=false,warp=null;
 let detailState=null,detailFlight=null,detailExhibit=null,proofExhibit=null;
 const interaction={point:new THREE.Vector3(99,99,99),strength:0},interactionPlane=new THREE.Plane(),interactionHit=new THREE.Vector3();
-const cameraOffset={x:0,y:0};
+const cameraOffset={x:0,y:0};let nextRenderAt=0;
 const colors=['#7ebcff','#58f5ec','#e29bff','#68ffb5','#ffd15b','#b1a2ff'];
 let fallback=false,transit=null;const effects={phase:0,bank:0,fov:0};const clickObjects=[],raycaster=new THREE.Raycaster(),screenPointer=new THREE.Vector2();
 const v=a=>new THREE.Vector3(...a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -54,8 +54,8 @@ function makeSystem(d,i){
 }
 function revealSystems(active,tl=null,duration=.9,at=0){meshes.forEach((m,i)=>{const reveal=active===i?1:0;const presence=1;if(tl)tl.to(m.state,{reveal,presence,duration,ease:'power2.inOut'},at);else Object.assign(m.state,{reveal,presence});});}
 
-function clearTransit(){if(!transit)return;scene?.remove(transit);transit.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});transit=null;}
-function makeTransit(curve){transit=createFlightDust(curve,mobile);scene.add(transit);}
+function clearTransit(){if(transit)transit.visible=false;}
+function makeTransit(curve){transit.userData.reset(curve);transit.visible=true;}
 function buildGalaxy(){const n=mobile?3500:8000,pos=new Float32Array(n*3),col=new Float32Array(n*3);for(let k=0;k<n;k++){const t=k/n,a=t*Math.PI*19+(k%3)*Math.PI*2/3,r=Math.sqrt(t)*125;pos.set([Math.cos(a)*r,Math.sin(a)*r*.34+(Math.sin(k*31.7)*3),-310+Math.sin(a)*r*.35],k*3);const c=new THREE.Color(k%5===0?0x7c76df:0x5aa5ca);col.set([c.r,c.g,c.b],k*3);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const galaxy=new THREE.Points(g,new THREE.PointsMaterial({map:glowTexture,size:.8,vertexColors:true,transparent:true,opacity:.6,fog:false,depthWrite:false,blending:THREE.AdditiveBlending}));galaxy.rotation.z=-.35;scene.add(galaxy);}
 function init3D(){
  scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x03060f,.006);
@@ -63,17 +63,40 @@ function init3D(){
  renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.2:1.6));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x03060f);renderer.outputColorSpace=THREE.SRGBColorSpace;$('#cosmos').append(renderer.domElement);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showFallback();});
  makePoints(mobile?6000:13000,'stars');water=createWaterIntro(renderer);
- systems.forEach(makeSystem);buildGalaxy();
+ systems.forEach(makeSystem);buildGalaxy();transit=createFlightDust(null,mobile);transit.visible=false;scene.add(transit);
  const path=new THREE.CatmullRomCurve3(systems.map(d=>v(d.position)));const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(path.getPoints(200)),new THREE.LineDashedMaterial({color:0x5f9bd8,transparent:true,opacity:.17,dashSize:.5,gapSize:1.4}));line.computeLineDistances();scene.add(line);
  // Large translucent cloud sprites supply an atmospheric field behind each destination.
  systems.forEach((d,i)=>{for(let k=0;k<3;k++){const cloud=glow(d.color,50+k*13,.045);cloud.position.copy(v(d.position)).add(new THREE.Vector3((k-1)*12,8-k*7,-22-k*5));cloud.scale.x*=1.6;scene.add(cloud);}});
  const pos=destination(0);Object.assign(pose,pos);start();
+ const warm=()=>{if(!fallback)renderer.compileAsync(scene,camera).catch(()=>{});};
+ if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:1400});else setTimeout(warm,250);
 }
 function destination(i,wide=false){if(wide)return mobile?{x:25,y:360,z:-60,tx:0,ty:0,tz:-100}:{x:90,y:145,z:55,tx:0,ty:0,tz:-100};const p=systems[i].position;return mobile?{x:p[0],y:p[1]+2,z:p[2]+23.5,tx:p[0],ty:p[1]-6.9,tz:p[2]}:{x:p[0]+[.6,1.4,-.8,1.2,-.4,.6][i],y:p[1]+[1.3,1.7,.9,2.1,1.2,1.3][i],z:p[2]+19.2,tx:p[0]-4.2,ty:p[1],tz:p[2]};}
-function projectLabels(){if(!camera)return;const storyTop=mobile&&!overview?$('#story').getBoundingClientRect().top:innerHeight;for(const l of labels){const visible=!opening&&!flying&&!detailState&&(overview?l.kind==='system':l.kind==='satellite'&&l.index===index);if(!visible){l.el.hidden=true;continue;}l.object.getWorldPosition(projected);if(l.kind==='satellite')projected.y-=l.object.userData.radius+.32;if(l.kind==='system')projected.y+=systems[l.index].radius+1.3;projected.project(camera);const x=(projected.x*.5+.5)*innerWidth,y=(-projected.y*.5+.5)*innerHeight;const inView=projected.z<1&&x>15&&x<innerWidth-15&&y>(mobile?(overview?158:94):100)&&y<innerHeight-(mobile?100:95)&&(!mobile||overview||y+25<storyTop);l.el.hidden=!inView;if(inView){l.el.style.left=clamp(x,l.el.offsetWidth/2+8,innerWidth-l.el.offsetWidth/2-8)+'px';l.el.style.top=y+'px';}}}
-function render(now){raf=0;if(paused)return;const interval=mobile?30:16;if(now-lastFrame<interval){raf=requestAnimationFrame(render);return;}const elapsed=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;const time=reduced.matches?0:now*.001;frames++;if(opening&&!entering&&!fallback&&water){water.update(time,pointer,reduced.matches);renderer.domElement.style.opacity='1';renderer.render(water.scene,water.camera);const entry = water.info();
+// Batch visibility/size reads, then move labels only with compositor transforms.
+const storyElement=$('#story');let labelMode='',labelMetricsDirty=true,labelStoryTop=innerHeight;
+const labelObserver=new ResizeObserver(()=>{labelMetricsDirty=true;});labelObserver.observe(storyElement);
+document.fonts.ready.then(()=>{labelMetricsDirty=true;});
+function projectLabels(){
+ if(!camera)return;
+ const hidden=opening||flying||!!detailState,mode=hidden?'hidden':overview?'overview':String(index);
+ if(mode!==labelMode){labelMode=mode;labelMetricsDirty=true;for(const l of labels){l.eligible=!hidden&&(overview?l.kind==='system':l.kind==='satellite'&&l.index===index);if(l.el.hidden===l.eligible)l.el.hidden=!l.eligible;}}
+ if(hidden)return;
+ if(labelMetricsDirty){labelStoryTop=mobile&&!overview?storyElement.getBoundingClientRect().top:innerHeight;for(const l of labels)if(l.eligible&&!l.el.hidden)l.halfWidth=l.el.offsetWidth/2;labelMetricsDirty=false;}
+ for(const l of labels){
+  if(!l.eligible)continue;
+  projected.setFromMatrixPosition(l.object.matrixWorld);
+  if(l.kind==='satellite')projected.y-=l.object.userData.radius+.32;
+  if(l.kind==='system')projected.y+=systems[l.index].radius+1.3;
+  projected.project(camera);
+  const x=(projected.x*.5+.5)*innerWidth,y=(-projected.y*.5+.5)*innerHeight;
+  const inView=projected.z<1&&x>15&&x<innerWidth-15&&y>(mobile?(overview?158:94):100)&&y<innerHeight-(mobile?100:95)&&(!mobile||overview||y+25<labelStoryTop);
+  if(l.el.hidden===inView)l.el.hidden=!inView;
+  if(inView){const px=clamp(x,(l.halfWidth||35)+8,innerWidth-(l.halfWidth||35)-8);l.el.style.transform=`translate3d(${px.toFixed(2)}px,${y.toFixed(2)}px,0) translate(-50%,-50%)`;}
+ }
+}
+function render(now){raf=0;if(paused)return;if(now+.8<nextRenderAt){raf=requestAnimationFrame(render);return;}nextRenderAt=now-nextRenderAt>34?now+1000/60:nextRenderAt+1000/60;const elapsed=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;const time=reduced.matches?0:now*.001;frames++;if(opening&&!entering&&!fallback&&water){water.update(time,pointer,reduced.matches);renderer.domElement.style.opacity='1';renderer.render(water.scene,water.camera);const entry = water.info();
  if (entry.imageReady) document.body.classList.add('has-water-frame');
- if (entry.labelReady) document.body.classList.add('cover-settled');raf=requestAnimationFrame(render);return;}if(!fallback){for(const u of dustUniforms){if(u.uTime)u.uTime.value=time;}
+ if (entry.labelReady) document.body.classList.add('cover-settled');raf=requestAnimationFrame(render);return;}if(!fallback){const parallax=!flying&&!opening&&!detailState&&!reduced.matches,follow=1-Math.exp(-elapsed*7);cameraOffset.x+=((parallax?pointer.x*.85:0)-cameraOffset.x)*follow;cameraOffset.y+=((parallax?pointer.y*.45:0)-cameraOffset.y)*follow;camera.position.set(pose.x+cameraOffset.x,pose.y+cameraOffset.y,pose.z);aim.set(pose.tx,pose.ty,pose.tz);camera.lookAt(aim);camera.rotateZ(effects.bank);const fov=(mobile?53:48)+effects.fov;if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}camera.updateMatrixWorld();for(const u of dustUniforms){if(u.uTime)u.uTime.value=time;}
 if(camera&&!opening&&!flying&&!overview&&!detailState&&!reduced.matches){screenPointer.set(pointer.x*2,pointer.y*2);raycaster.setFromCamera(screenPointer,camera);interactionPlane.set(new THREE.Vector3(0,0,1),-systems[index].position[2]);const hit=raycaster.ray.intersectPlane(interactionPlane,interactionHit);if(hit){interaction.point.copy(hit);meshes[index].group.worldToLocal(interaction.point);const within=interaction.point.length()<systems[index].radius*4.0;interaction.strength+=(Number(within)-interaction.strength)*.13;}}else interaction.strength*=.85;
 satellites.forEach(sats=>sats.forEach(sat=>sat.scale.setScalar(sat.userData.focus.scale)));
 let nearestDistance=Infinity;for(const m of meshes)nearestDistance=Math.min(nearestDistance,camera.position.distanceTo(m.group.position));
@@ -82,7 +105,7 @@ meshes.forEach((m,i)=>{
  const distance=camera.position.distanceTo(m.group.position),atmosphere=Math.exp((-Math.max(0,distance-32)*.012-Math.max(0,distance-nearestDistance-15)*.035)*(1-THREE.MathUtils.smoothstep(nearestDistance,45,110)));
  m.visual.update(time,m.state.presence*atmosphere,interactionHit,i===index?interaction.strength:0,distance);
  satellites[i].forEach((sat,j)=>{sat.userData.update(time,m.state.presence*atmosphere*(1-THREE.MathUtils.smoothstep(distance,38,64)));sat.visible=m.state.presence>.2&&distance<64;const rest=sat.userData.anchor;sat.position.y=rest.y+(reduced.matches?0:Math.sin(time*.22+j*2)*.16);});
-});animated.forEach((m,i)=>{m.rotation.y=time*.018*(i%2?1:-1);m.rotation.z=Math.sin(time*.07+i)*.04;});const parallax=!flying&&!opening&&!detailState&&!reduced.matches,follow=1-Math.exp(-elapsed*7);cameraOffset.x+=((parallax?pointer.x*.85:0)-cameraOffset.x)*follow;cameraOffset.y+=((parallax?pointer.y*.45:0)-cameraOffset.y)*follow;camera.position.set(pose.x+cameraOffset.x,pose.y+cameraOffset.y,pose.z);aim.set(pose.tx,pose.ty,pose.tz);camera.lookAt(aim);camera.rotateZ(effects.bank);const fov=(mobile?53:48)+effects.fov;if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}camera.updateMatrixWorld();warp.update(time,reduced.matches||flying?0:effects.phase,colors[index]);renderer.render(scene,camera);if(opening&&water){water.update(time,pointer,reduced.matches);renderer.autoClear=false;renderer.clearDepth();renderer.render(water.scene,water.camera);renderer.autoClear=true;}projectLabels();}raf=requestAnimationFrame(render);}
+});animated.forEach((m,i)=>{m.rotation.y=time*.018*(i%2?1:-1);m.rotation.z=Math.sin(time*.07+i)*.04;});warp.update(time,reduced.matches||flying?0:effects.phase,colors[index]);renderer.render(scene,camera);if(opening&&water){water.update(time,pointer,reduced.matches);renderer.autoClear=false;renderer.clearDepth();renderer.render(water.scene,water.camera);renderer.autoClear=true;}projectLabels();}raf=requestAnimationFrame(render);}
 function start(){if(!raf&&!paused)raf=requestAnimationFrame(render);}
 function showFallback(){
   fallback = true;
@@ -101,7 +124,7 @@ function showFallback(){
   enableEntry();
   setStory();
 }
-function setStory(){const d=systems[index];document.body.style.setProperty('--station-accent', colors[index]);updateSectionLinks(d);$('#chapter').textContent=d.chapter;$('#headline').innerHTML=d.title;$('#description').innerHTML=d.description;$('#achievement').textContent=d.achievement;$('#footnote').innerHTML=d.footnote;$('#explore span').textContent=index===0?'认识我与协作方法':index===5?'联系我':index===1||index===2?'查看功能与成果':index===3?'研究与协作':'探索这个星系';$('#next-inline').hidden=index===5;$('#next-inline span').textContent=index===0?'浏览作品':'下一站';$('#planet-title').textContent=d.name;$('#planet-caption span:last-child').textContent='选择一颗星球，进入它的故事';$('#flight-label').textContent=overview?'全景预览':d.name;$('#flight-count').textContent=String(index+1).padStart(2,'0')+' / 06';$('#prev').disabled=!overview&&index===0;$('#next').disabled=!overview&&index===5;$('#flight-progress').style.width=(index+1)/6*100+'%';$$('.route button').forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});$('#announcer').textContent=overview?'全景预览，选择星系进入':d.name;}
+function setStory(){const d=systems[index];document.body.style.setProperty('--station-accent', colors[index]);updateSectionLinks(d);$('#chapter').textContent=d.chapter;$('#headline').innerHTML=d.title;$('#description').innerHTML=d.description;$('#achievement').textContent=d.achievement;$('#footnote').innerHTML=d.footnote;$('#explore span').textContent=index===0?'认识我与协作方法':index===5?'联系我':index===1||index===2?'查看功能与成果':index===3?'研究与协作':'探索这个星系';$('#next-inline').hidden=index===5;$('#next-inline span').textContent=index===0?'浏览作品':'下一站';$('#planet-title').textContent=d.name;$('#planet-caption span:last-child').textContent='选择一颗星球，进入它的故事';$('#flight-label').textContent=overview?'全景预览':d.name;$('#flight-count').textContent=String(index+1).padStart(2,'0')+' / 06';$('#prev').disabled=!overview&&index===0;$('#next').disabled=!overview&&index===5;$('#flight-progress').style.transform='scaleX('+((index+1)/6)+')';$$('.route button').forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});$('#announcer').textContent=overview?'全景预览，选择星系进入':d.name;}
 function finishFlight(){clearTransit();effects.phase=effects.bank=effects.fov=0;revealSystems(overview?-1:index);flying=false;document.body.classList.remove('is-flying');$('#flight-label').textContent=overview?'全景预览':systems[index].name;}
 function travel(target,wide){
  flight?.kill();clearTransit();gs.killTweensOf('.story-inner');flying=true;document.body.classList.add('is-flying');
@@ -118,7 +141,7 @@ function travel(target,wide){
   effects.phase=speed;effects.bank=Math.sin(progress.t*Math.PI*2)*.012*(index%2?1:-1);effects.fov=speed*(wide?1.5:3);
   transit?.userData.update(progress.t,renderer.getPixelRatio());
  }},0);
- if(!wide)flight.to('.story-inner',{opacity:1,y:0,filter:'none',duration:.42,ease:'power2.out'},duration-.42);
+ if(!wide)flight.to('.story-inner',{opacity:1,duration:.42,ease:'power2.out'},duration-.42);
  return flight;
 }
 function go(i){if($('#details').open||$('#proof').open||opening)return;i=clamp(i,0,5);if(flying||i===index&&!overview)return;index=i;overview=false;document.body.classList.remove('is-overview');$('#overview-copy').hidden=true;$('#story').hidden=false;$('#overview span').textContent='全景预览';$('#overview').setAttribute('aria-pressed','false');gs.set('.story-inner',{opacity:0,y:0,filter:'none'});setStory();history.replaceState(null,'','#'+systems[index].id);travel(destination(i),false);}
@@ -238,7 +261,7 @@ addEventListener('keydown', event => {
   else if (!flying && !overview) go(index + (['ArrowDown','PageDown',' '].includes(key) ? 1 : -1));
 });
 addEventListener('pointermove',e=>{pointer.x=e.clientX/innerWidth-.5;pointer.y=.5-e.clientY/innerHeight;},{passive:true});
-addEventListener('resize',()=>{mobile=innerWidth<701;if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.2:1.6));camera.aspect=innerWidth/innerHeight;camera.fov=mobile?53:48;camera.updateProjectionMatrix();water?.resize();dustUniforms.forEach(u=>{if(u.uScale)u.uScale.value=innerHeight*(devicePixelRatio>1?1.2:1);});}satellites.forEach((sats,i)=>sats.forEach((sat,j)=>{sat.position.set(...satellitePosition(i,j));sat.userData.anchor.copy(sat.position);}));if(detailState)focusSatellite(detailState.i,detailState.j);else if(!opening&&!flying)Object.assign(pose,destination(index,overview));},{passive:true});
+addEventListener('resize',()=>{labelMetricsDirty=true;mobile=innerWidth<701;if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.2:1.6));camera.aspect=innerWidth/innerHeight;camera.fov=mobile?53:48;camera.updateProjectionMatrix();water?.resize();dustUniforms.forEach(u=>{if(u.uScale)u.uScale.value=innerHeight*(devicePixelRatio>1?1.2:1);});}satellites.forEach((sats,i)=>sats.forEach((sat,j)=>{sat.position.set(...satellitePosition(i,j));sat.userData.anchor.copy(sat.position);}));if(detailState)focusSatellite(detailState.i,detailState.j);else if(!opening&&!flying)Object.assign(pose,destination(index,overview));},{passive:true});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(paused){cancelAnimationFrame(raf);raf=0;}else start();});reduced.addEventListener('change',()=>{if(reduced.matches){if(opening){if(entering)finishOpening();return;}flight?.kill();Object.assign(pose,destination(index,overview));finishFlight();gs.set('.story-inner',{opacity:1,y:0,filter:'none'});if(detailState)focusSatellite(detailState.i,detailState.j);}});
-window.universe={enter:enterUniverse,go,overview:toggleOverview,skip:()=>finishOpening(),detail:openDetail,getState:()=>({version:'space-4',certificates:{ready:meshes[4]?.core.userData.ready||0,failed:meshes[4]?.core.userData.failed||[],cards:meshes[4]?.core.children.filter(c=>c.userData.certificateIndex!==undefined).map(c=>({index:c.userData.certificateIndex,visible:c.visible,ready:c.userData.ready,opacity:c.children[0]?.material.opacity,world:c.position.toArray()}))||[]},water:water?.info()||null,entering,detail:detailState?{i:detailState.i,j:detailState.j}:null,hover:interaction.strength,transition:{phase:effects.phase,bank:effects.bank,fov:effects.fov},index,overview,flying,opening,fallback,frames,position:{x:pose.x,y:pose.y,z:pose.z},systems:systems.length,renderer:renderer?.info.render.calls,resources:renderer?{...renderer.info.memory}:null,reveal:meshes.map(m=>Number(m.state.reveal.toFixed(3)))})};
+window.universe={enter:enterUniverse,go,overview:toggleOverview,skip:()=>finishOpening(),detail:openDetail,getState:()=>({version:'space-5',certificates:{ready:meshes[4]?.core.userData.ready||0,failed:meshes[4]?.core.userData.failed||[],cards:meshes[4]?.core.children.filter(c=>c.userData.certificateIndex!==undefined).map(c=>({index:c.userData.certificateIndex,visible:c.visible,ready:c.userData.ready,opacity:c.children[0]?.material.opacity,world:c.position.toArray()}))||[]},water:water?.info()||null,entering,detail:detailState?{i:detailState.i,j:detailState.j}:null,hover:interaction.strength,transition:{phase:effects.phase,bank:effects.bank,fov:effects.fov},index,overview,flying,opening,fallback,frames,position:{x:pose.x,y:pose.y,z:pose.z},systems:systems.length,renderer:renderer?.info.render.calls,resources:renderer?{...renderer.info.memory}:null,reveal:meshes.map(m=>Number(m.state.reveal.toFixed(3)))})};
 bindExploreButton();setStory();try{init3D();openingSequence();}catch(e){console.error(e);showFallback();}

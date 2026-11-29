@@ -3,7 +3,7 @@ import * as THREE from './assets/vendor/three.module.min.js';
 // Procedural volumes shared by the entrance, galaxies and planets.
 export const noise = `float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1)),f.x),f.y),f.z);}float fbm(vec3 p){return noise(p)*.57+noise(p*2.03)*.28+noise(p*4.1)*.15;}`;
 function random(seed){return()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};}
-function attributes(p,s,z){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aSeed',new THREE.BufferAttribute(s,1));g.setAttribute('aSize',new THREE.BufferAttribute(z,1));return g;}
+function attributes(p,s,z,padding=.18){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aSeed',new THREE.BufferAttribute(s,1));g.setAttribute('aSize',new THREE.BufferAttribute(z,1));let radiusSq=0;for(let k=0;k<p.length;k+=3)radiusSq=Math.max(radiusSq,p[k]*p[k]+p[k+1]*p[k+1]+p[k+2]*p[k+2]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),Math.sqrt(radiusSq)+padding);return g;}
 const disc=`float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;`;
 // The star clusters and dust rotate together, keeping the spiral coherent over long visits.
 const galaxyMotion=`float a=uTime*.052+sin(uTime*.11-radius*.8)*.035;mat2 rot=mat2(cos(a),-sin(a),sin(a),cos(a));p.xz=rot*p.xz;`;
@@ -29,14 +29,14 @@ export function createGalaxy(data,index,mobile){
  vertexShader:`attribute float aSeed,aSize;uniform float uTime,uScale,uHover;uniform vec3 uPointer;varying float vLight,vRadius,vSeed;${noise}
  void main(){vec3 p=position;float radius=length(p.xz);${galaxyMotion}p.y+=sin(p.x*.8+uTime*.2)*sin(p.z*.6)*.38;vec3 delta=p-uPointer;float force=exp(-dot(delta,delta)*.3)*uHover;p+=normalize(delta+vec3(.01))*.5*force;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uScale/max(1.,-mv.z),.65,12.);float bright=step(.982,aSeed);vLight=(.39+.73*aSeed)*(1.+force)*(.9+.1*sin(uTime*.6+aSeed*150.))*(1.+bright*.7);vRadius=radius;vSeed=aSeed;}`,
  fragmentShader:`uniform vec3 uColor;uniform float uPresence;varying float vLight,vRadius,vSeed;void main(){${disc}float core=exp(-r*r*18.),halo=exp(-r*r*4.)*.28;vec3 c=mix(vec3(.55,.72,1.),uColor,smoothstep(1.,7.,vRadius)*.65);c=mix(c,vec3(1.,.83,.60),(1.-smoothstep(.3,2.8,vRadius))*.6);c=mix(c,vec3(.9,.97,1.),step(.92,vSeed)*.8);gl_FragColor=vec4(c,(core+halo)*vLight*uPresence);\n#include <colorspace_fragment>}`});
- const stars=new THREE.Points(attributes(positions,seeds,sizes),material);stars.frustumCulled=false;group.add(stars);
+ const stars=new THREE.Points(attributes(positions,seeds,sizes,2),material);group.add(stars);
  // Interstellar haze occupies the same spiral volume as the individual stars.
  const n=mobile?4200:11000,p=new Float32Array(n*3),s=new Float32Array(n),sz=new Float32Array(n);
  for(let k=0;k<n;k++){const j=Math.floor(rand()*count);p.set(positions.subarray(j*3,j*3+3),k*3);s[k]=rand();sz[k]=.3+rand()*.65;}
  const mistMat=new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
  vertexShader:`attribute float aSize,aSeed;uniform float uScale,uTime;varying float vSeed,vRadius;void main(){vec3 p=position;float radius=length(p.xz);${galaxyMotion}vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uScale/max(1.,-mv.z),1.,95.);vSeed=aSeed;vRadius=radius;}`,
  fragmentShader:`uniform vec3 uColor;uniform float uPresence;varying float vSeed,vRadius;void main(){${disc}vec3 c=mix(vec3(.44,.57,.95),uColor,.45);c=mix(c,vec3(.96,.73,.48),1.-smoothstep(0.,2.6,vRadius));gl_FragColor=vec4(c,exp(-r*r*5.)*.028*uPresence*(.4+vSeed));}`});
- group.add(new THREE.Points(attributes(p,s,sz),mistMat));group.rotation.set(.62,0,-.44+index*.018);group.scale.setScalar(1.5);
+ group.add(new THREE.Points(attributes(p,s,sz,2),mistMat));group.rotation.set(.62,0,-.44+index*.018);group.scale.setScalar(1.5);
  return {group,uniforms,count,update(time,presence,pointer,hover,distance=20){const lod=1-THREE.MathUtils.smoothstep(distance,50,190)*.85;stars.geometry.setDrawRange(0,Math.floor(count*lod));group.children[1].geometry.setDrawRange(0,Math.floor(n*lod));uniforms.uTime.value=time;uniforms.uPresence.value=presence;uniforms.uScale.value=innerHeight*Math.min(devicePixelRatio,1.6);uniforms.uHover.value=hover;group.rotation.y=.10+Math.sin(time*.035+index)*.10;uniforms.uPointer.value.copy(pointer);group.worldToLocal(uniforms.uPointer.value);}};
 }
 

@@ -56,3 +56,7 @@
 .world-label:not([hidden]){animation:label-arrival .28s ease-out both}
 @keyframes label-arrival{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.world-label:not([hidden]){animation:none}}
+
+.world-label{left:0;top:0;will-change:transform}
+
+.flight-progress i{width:100%;transform-origin:left;transform:scaleX(.1666667);transition:transform .8s;will-change:transform}
