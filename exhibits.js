@@ -135,7 +135,7 @@ export function certificateGallery(host, certificates, initialId) {
   count.textContent = `${displayedIndex + 1} / ${list.length}`;
   count.setAttribute('aria-label', `第 ${displayedIndex + 1} 张，共 ${list.length} 张`);
   captionCopy.innerHTML = `<h3>${esc(certificate.title)}</h3><strong>${esc(award(certificate))}</strong>
-   <p>${esc(certificate.context)} ${esc(certificate.experience)}</p>`;
+   <p>${esc(certificate.context)}；${esc(certificate.experience)}</p>`;
   caption.scrollTop = 0;
   cards.forEach((card, position) => {
    const action = position === displayedIndex ? '查看原图' : '切换到';
@@ -281,7 +281,7 @@ export function projectExhibit(host,system,section){
  if(system.id==='career'&&section===0){host.innerHTML=`<div class="screen-showcase"><div class="screen-aura"></div><figure class="floating-browser"><div class="browser-bar"><i></i><i></i><i></i><span>职业规划智能体</span></div><img src="assets/images/career-live.webp" alt="职业规划智能体实际界面"><figcaption>独立开发 · 从企业命题到可运行网站</figcaption></figure><span class="exhibit-orbit orbit-one"></span><span class="exhibit-orbit orbit-two"></span></div>`;}
  else if(system.id==='soundlane'&&section===0){host.innerHTML=`<div class="phone-showcase">${['guard','home','navigation'].map((p,i)=>`<figure class="floating-phone phone-${i}"><img src="assets/images/soundlane-${p}.webp" alt="SoundLane ${['守护人','首页','导航'][i]}界面"><figcaption>${['守护人协同','语音交互','导航反馈'][i]}</figcaption></figure>`).join('')}<span class="sound-wave wave-one"></span><span class="sound-wave wave-two"></span></div>`;}
  else if(d.steps){host.innerHTML=`<div class="process-constellation">${d.steps.map((a,k)=>`<div class="process-node" style="--n:${k}"><span>${String(k+1).padStart(2,'0')}</span><h3>${esc(a[0])}</h3></div>`).join('')}<div class="process-path"></div></div>`;}
- else{host.innerHTML=`<div class="word-sculpture"><span>${esc(system.id==='research'?'探索 · 验证':system.id==='contact'?'连接 · 共创':'思考 · 构建')}</span><h2>${esc(d.label)}</h2><div class="sculpture-ring"></div><div class="sculpture-ring second"></div></div>`;}
+ else{host.classList.add('summary-exhibit');host.innerHTML=`<div class="word-sculpture"><h2>${esc(d.label)}</h2><div class="sculpture-ring"></div><div class="sculpture-ring second"></div></div>`;}
  const elements=[...host.children];if(!reduced.matches)gs.fromTo(elements,{opacity:0,rotationY:-12,z:-120},{opacity:1,rotationY:0,z:0,duration:.8,ease:'power3.out',onComplete:()=>gs.set(elements,{clearProps:'transform,opacity'})});
  const move=e=>{if(reduced.matches||e.pointerType==='touch')return;const b=host.getBoundingClientRect();host.style.setProperty('--rx',((e.clientY-b.top)/b.height-.5)*-10+'deg');host.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*12+'deg');};host.addEventListener('pointermove',move);host.onpointerleave=()=>{host.style.setProperty('--rx','0deg');host.style.setProperty('--ry','0deg');};
  return {destroy(){gs.killTweensOf(elements);host.removeEventListener('pointermove',move);}};

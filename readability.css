@@ -1,0 +1,184 @@
+/* One reading scale for project summaries, evidence and controls. */
+:root {
+  --type-title: clamp(34px, 2.8vw, 42px);
+  --type-body: 18px;
+  --type-support: 15px;
+  --type-control: 16px;
+  --ink-primary: #f1f7ff;
+  --ink-body: #d5e3f1;
+  --ink-support: #b9cfe2;
+  --ink-result: #c7edff;
+}
+
+.cover-masthead span:first-child { font-family: Manrope, sans-serif; font-size: 24px; letter-spacing: -.025em; }
+.cover-masthead span:last-child { font-size: 17px; }
+.signature > span:first-child { font-family: Manrope, sans-serif; font-size: 21px; letter-spacing: -.025em; }
+.launch .launch-copy { width: 400px; max-width: calc(100% - 48px); right: clamp(56px, 8vw, 170px); }
+.launch-copy h1 { font-size: clamp(38px, 3.25vw, 48px); line-height: 1.35; margin-bottom: 24px; letter-spacing: .02em; }
+.launch-copy .cover-role { font-size: 17px; line-height: 1.85; color: var(--ink-body); letter-spacing: 0; text-wrap: pretty; }
+.cover-highlights { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font-size: 17px; line-height: 1.7; color: var(--ink-body); }
+.cover-highlights strong { color: var(--ink-result); font-size: 18px; font-weight: 600; margin-left: 8px; }
+.cover-actions { margin-top: 28px; }
+.cover-actions #enter-universe { font-size: var(--type-control); min-width: 220px; letter-spacing: .06em; }
+
+.masthead { background: linear-gradient(#091a2bb3, #091a2b18); border-color: #bddcff2e; }
+.masthead nav button { font-size: var(--type-control); color: var(--ink-body); }
+.overview-button { font-size: 15px; color: var(--ink-primary); }
+.reading-shade { background: linear-gradient(90deg, #102239e8 0%, #0c1c32bc 25%, #09172a50 42%, transparent 57%); }
+.story, .story[data-station="home"] { width: min(35vw, 480px); max-height: calc(100dvh - 190px); }
+.story h1, .story[data-station="home"] h1, .story[data-station="soundlane"] h1 {
+  font-size: var(--type-title); line-height: 1.4; letter-spacing: .015em; margin-bottom: 22px;
+}
+.story h1 .en { font-size: 1em; }
+.story .description, .story[data-station="home"] .description { font-size: var(--type-body); line-height: 1.8; color: var(--ink-body); margin: 0 0 20px; max-width: 34ch; }
+.story .achievement, .story[data-station="home"] .achievement { display: block; font-size: 18px; line-height: 1.7; font-weight: 500; color: var(--ink-result); white-space: pre-line; padding-top: 18px; margin: 0 0 24px; border-color: #b9dfff3d; }
+.story .footnote { font-size: var(--type-support); line-height: 1.7; color: var(--ink-support); margin-top: 20px; }
+.story[data-station="home"] .footnote { display: none; }
+.story-actions { gap: 20px; }
+.story-actions .primary, .story-actions .quiet { font-size: 16px; min-height: 48px; }
+.story-actions .primary { padding-inline: 22px; color: var(--ink-primary); background: #183751a6; border-color: #bce4ff6b; }
+.story-actions .quiet { color: var(--ink-body); }
+.world-label { font-size: 14px; line-height: 1.5; color: var(--ink-primary); background: #0c1e32b8; border: 1px solid #bedfff3d; border-radius: 24px; padding: 8px 14px; min-height: 44px; letter-spacing: .02em; }
+.world-label:hover, .world-label:focus-visible { background: #23435de6; }
+.system-label { font-size: 15px; }
+.system-label small { font-size: 13px; }
+.flight-status { font-size: 14px; color: var(--ink-body); }
+.flight-status #flight-count { font-size: 13px; color: var(--ink-support); }
+.gesture, .planet-caption span:last-child { font-size: 13px; color: var(--ink-support); }
+.planet-caption { opacity: 1; }
+.overview-copy h1 { font-size: 32px; }
+.overview-index button { font-size: 16px; }
+
+/* Content has more space than an ornamental section label. */
+.details { background: linear-gradient(110deg, #102237db, #0d1c30f2); }
+.details .detail-toolbar > span, .proof .detail-toolbar > span { font-size: 20px; }
+.details .detail-tabs { gap: 28px; }
+.detail-tabs button { font-size: 16px; color: var(--ink-support); }
+.detail-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 32px; }
+.details .detail-scroll { padding: 24px 0 24px 20px; }
+.detail-scroll h2 { font-size: 28px; line-height: 1.45; margin-bottom: 20px; color: var(--ink-primary); letter-spacing: 0; }
+.details .detail-scroll p, .details .detail-scroll li { font-size: 18px; line-height: 1.85; color: var(--ink-body); max-width: 48ch; }
+.detail-scroll h3 { font-size: 20px; line-height: 1.5; margin: 28px 0 10px; }
+.detail-scroll li + li { margin-top: 14px; }
+.project-facts { font-size: 18px; line-height: 1.8; }
+.project-facts > div { grid-template-columns: 84px minmax(0, 1fr); padding-block: 15px; gap: 16px; }
+.project-facts dt { color: var(--ink-result); }
+.project-facts dd { color: var(--ink-body); }
+.tag-row span { font-size: 14px; padding: 7px 12px; color: var(--ink-support); }
+.proof-button, .copy-button { font-size: 16px; min-height: 46px; color: var(--ink-result); }
+.award-entry h3 { font-size: 20px; }
+.award-entry strong { font-size: 18px; color: var(--ink-result); }
+.word-sculpture h2 { font-size: 24px; line-height: 1.5; margin: 0; font-weight: 500; }
+.process-node span { font-size: 18px; }
+.process-node h3 { font-size: 22px; line-height: 1.6; letter-spacing: 0; }
+.process-constellation { gap: 32px 24px; padding-inline: 6%; }
+.certificate-caption h3, .detail-visual .certificate-caption h3 { font-size: 20px; line-height: 1.5; }
+.certificate-caption strong, .detail-visual .certificate-caption strong { font-size: 17px; line-height: 1.6; color: #f3d9aa; }
+.certificate-caption p, .detail-visual .certificate-caption p { font-size: 15px; line-height: 1.8; color: var(--ink-body); }
+.certificate-caption { max-height: 260px; }
+.certificate-controls .cert-play, .certificate-controls .cert-wide, .cert-original { font-size: 14px; }
+.certificate-thumb strong { font-size: 16px; }
+.certificate-thumb span { font-size: 14px; }
+.floating-browser figcaption, .floating-phone figcaption { font-size: 14px; }
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  :root { --type-title: 32px; --type-body: 17px; }
+  .masthead nav { gap: 18px; }
+  .masthead nav button { font-size: 15px; }
+  .signature-cn { display: none; }
+  .signature i { display: none; }
+  .launch .launch-copy { width: 360px; right: 6vw; }
+  .launch-copy h1 { font-size: 42px; }
+  .story, .story[data-station="home"] { width: 40vw; }
+  .story .achievement { font-size: 16px; }
+  .story-actions { gap: 12px; }
+  .story-actions .primary, .story-actions .quiet { font-size: 15px; }
+  .detail-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 22px; }
+  .detail-scroll h2 { font-size: 26px; }
+  .details .detail-scroll p, .details .detail-scroll li, .project-facts { font-size: 17px; }
+}
+
+@media (min-width: 701px) and (max-width: 1000px) and (orientation: portrait) {
+  .launch .launch-copy { right: auto; width: 400px; }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  :root { --type-title: 30px; --type-body: 16px; --type-support: 14px; --type-control: 16px; }
+  .cover-masthead span:first-child { font-size: 20px; }
+  .cover-masthead span:last-child { font-size: 14px; }
+  .launch .launch-copy { width: auto; max-width: none; right: auto; }
+  .launch-copy h1 { font-size: 34px; line-height: 1.35; margin-bottom: 20px; }
+  .launch-copy .cover-role { font-size: 16px; line-height: 1.8; }
+  .cover-highlights { font-size: 15px; gap: 6px; margin-top: 20px; }
+  .cover-highlights strong { font-size: 16px; }
+  .cover-actions { margin-top: 24px; }
+  .cover-actions #enter-universe { min-height: 54px; }
+  .signature-cn { display: none; }
+  .signature i { display: none; }
+  .signature > span:first-child { font-size: 18px; }
+  .overview-button { font-size: 14px; }
+  .reading-shade { background: linear-gradient(0deg, #102139f5 0%, #0e1d33e8 27%, #09172a70 49%, transparent 66%); }
+  .story, .story[data-station="home"] { width: auto; max-height: 48dvh; bottom: 84px; }
+  .story h1, .story[data-station="home"] h1, .story[data-station="soundlane"] h1 { font-size: 30px; line-height: 1.35; margin-bottom: 16px; }
+  .story .description, .story[data-station="home"] .description { font-size: 16px; line-height: 1.7; margin-bottom: 16px; max-width: none; }
+  .story .achievement, .story[data-station="home"] .achievement { font-size: 16px; line-height: 1.7; padding-top: 14px; margin-bottom: 20px; }
+  .story .footnote { display: none; }
+  .story-actions { gap: 16px; }
+  .story-actions .primary, .story-actions .quiet { font-size: 15px; min-height: 46px; }
+  .story-actions .primary { padding-inline: 20px; }
+  .world-label { font-size: 13px; padding: 7px 10px; }
+  .flight-status { font-size: 13px; }
+  .flight-status #flight-count { font-size: 12px; }
+  .details .detail-toolbar > span { font-size: 18px; }
+  .detail-tabs button { font-size: 15px; }
+  .detail-layout { gap: 14px; }
+  .detail-visual.summary-exhibit { height: 124px; min-height: 124px; }
+  .word-sculpture h2 { font-size: 20px; }
+  .details .detail-scroll { padding: 8px 0 20px; }
+  .detail-scroll h2 { font-size: 24px; line-height: 1.5; }
+  .details .detail-scroll p, .details .detail-scroll li, .project-facts { font-size: 16px; line-height: 1.85; }
+  .detail-scroll h3, .award-entry h3 { font-size: 18px; }
+  .award-entry strong { font-size: 17px; }
+  .project-facts > div { grid-template-columns: 68px minmax(0, 1fr); gap: 12px; }
+  .tag-row span { font-size: 13px; }
+  .process-node span { font-size: 16px; }
+  .process-node h3 { font-size: 16px; }
+  .detail-visual .certificate-caption h3 { font-size: 18px; }
+  .detail-visual .certificate-caption strong { font-size: 16px; }
+  .detail-visual .certificate-caption p { font-size: 15px; }
+  .certificate-caption { padding-inline: 0; }
+}
+
+@media (max-width: 700px) and (max-height: 650px) and (orientation: portrait) {
+  .is-opening .launch { padding-top: 94px; padding-bottom: 28px; }
+  .launch-copy h1 { font-size: 30px; margin-bottom: 16px; }
+  .launch-copy .cover-role { font-size: 15px; line-height: 1.65; }
+  .cover-highlights { font-size: 14px; line-height: 1.6; margin-top: 16px; gap: 5px; }
+  .cover-highlights strong { margin-left: 4px; }
+  .cover-actions { margin-top: 20px; }
+  .story, .story[data-station="home"] { max-height: 48dvh; }
+  .story h1, .story[data-station="home"] h1, .story[data-station="soundlane"] h1 { font-size: 27px; margin-bottom: 12px; }
+  .story .description, .story[data-station="home"] .description { font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
+  .story .achievement, .story[data-station="home"] .achievement { font-size: 15px; line-height: 1.6; padding-top: 12px; margin-bottom: 16px; }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  :root { --type-title: 28px; --type-body: 16px; --type-support: 14px; }
+  .cover-masthead span:first-child { font-size: 22px; }
+  .launch .launch-copy { width: 360px; top: 55%; right: 5vw; }
+  .launch-copy h1 { font-size: 30px; line-height: 1.25; margin-bottom: 14px; }
+  .launch-copy .cover-role { font-size: 15px; line-height: 1.6; }
+  .cover-highlights { font-size: 14px; margin-top: 12px; gap: 2px; line-height: 1.6; }
+  .cover-actions { margin-top: 18px; }
+  .cover-actions #enter-universe { min-height: 46px; }
+  .story, .story[data-station="home"] { width: 43vw; max-height: calc(100dvh - 130px); }
+  .story h1, .story[data-station="home"] h1, .story[data-station="soundlane"] h1 { font-size: 28px; margin-bottom: 12px; }
+  .story .description, .story[data-station="home"] .description { font-size: 16px; line-height: 1.6; margin-bottom: 12px; }
+  .story .achievement, .story[data-station="home"] .achievement { font-size: 15px; line-height: 1.6; padding-top: 12px; margin-bottom: 16px; }
+  .story-actions .primary, .story-actions .quiet { font-size: 15px; min-height: 44px; }
+  .story .footnote { display: none; }
+  .detail-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 22px; }
+  .detail-scroll h2 { font-size: 24px; }
+  .details .detail-scroll p, .details .detail-scroll li, .project-facts { font-size: 16px; }
+  .word-sculpture h2 { font-size: 20px; }
+}
