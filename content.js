@@ -2,10 +2,10 @@ export const systems = [
   {
     "id": "home",
     "name": "启航",
-    "title": "作品与成果",
+    "title": "作品与研究",
     "chapter": "AI 应用 · 交互 · 研究",
     "description": "独立完成职业规划智能体与 SoundLane<br>第一作者论文投稿中",
-    "achievement": "服务外包大赛全国三等奖\n移动应用创新赛华南一等奖",
+    "achievement": "",
     "footnote": "软件技术 · 工业软件应用开发方向",
     "color": 3439359,
     "accent": 7650047,

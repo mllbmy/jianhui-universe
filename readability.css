@@ -16,8 +16,6 @@
 .launch .launch-copy { width: 400px; max-width: calc(100% - 48px); right: clamp(56px, 8vw, 170px); }
 .launch-copy h1 { font-size: clamp(38px, 3.25vw, 48px); line-height: 1.35; margin-bottom: 24px; letter-spacing: .02em; }
 .launch-copy .cover-role { font-size: 17px; line-height: 1.85; color: var(--ink-body); letter-spacing: 0; text-wrap: pretty; }
-.cover-highlights { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font-size: 17px; line-height: 1.7; color: var(--ink-body); }
-.cover-highlights strong { color: var(--ink-result); font-size: 18px; font-weight: 600; margin-left: 8px; }
 .cover-actions { margin-top: 28px; }
 .cover-actions #enter-universe { font-size: var(--type-control); min-width: 220px; letter-spacing: .06em; }
 
@@ -109,8 +107,6 @@
   .launch .launch-copy { width: auto; max-width: none; right: auto; }
   .launch-copy h1 { font-size: 34px; line-height: 1.35; margin-bottom: 20px; }
   .launch-copy .cover-role { font-size: 16px; line-height: 1.8; }
-  .cover-highlights { font-size: 15px; gap: 6px; margin-top: 20px; }
-  .cover-highlights strong { font-size: 16px; }
   .cover-actions { margin-top: 24px; }
   .cover-actions #enter-universe { min-height: 54px; }
   .signature-cn { display: none; }
@@ -153,8 +149,6 @@
   .is-opening .launch { padding-top: 94px; padding-bottom: 28px; }
   .launch-copy h1 { font-size: 30px; margin-bottom: 16px; }
   .launch-copy .cover-role { font-size: 15px; line-height: 1.65; }
-  .cover-highlights { font-size: 14px; line-height: 1.6; margin-top: 16px; gap: 5px; }
-  .cover-highlights strong { margin-left: 4px; }
   .cover-actions { margin-top: 20px; }
   .story, .story[data-station="home"] { max-height: 48dvh; }
   .story h1, .story[data-station="home"] h1, .story[data-station="soundlane"] h1 { font-size: 27px; margin-bottom: 12px; }
@@ -168,7 +162,6 @@
   .launch .launch-copy { width: 360px; top: 55%; right: 5vw; }
   .launch-copy h1 { font-size: 30px; line-height: 1.25; margin-bottom: 14px; }
   .launch-copy .cover-role { font-size: 15px; line-height: 1.6; }
-  .cover-highlights { font-size: 14px; margin-top: 12px; gap: 2px; line-height: 1.6; }
   .cover-actions { margin-top: 18px; }
   .cover-actions #enter-universe { min-height: 46px; }
   .story, .story[data-station="home"] { width: 43vw; max-height: calc(100dvh - 130px); }
@@ -182,3 +175,5 @@
   .details .detail-scroll p, .details .detail-scroll li, .project-facts { font-size: 16px; }
   .word-sculpture h2 { font-size: 20px; }
 }
+
+.story .achievement:empty { display: none; }
