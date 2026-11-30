@@ -1,6 +1,6 @@
 import GSAP from './assets/vendor/gsap.module.js';
 import * as THREE from './assets/vendor/three.module.min.js';
-import {systems} from './content.js?v=personal-1';
+import {systems} from './content.js?v=space-6';
 import {certificateGallery,projectExhibit} from './exhibits.js?v=personal-2';
 import {createWaterIntro} from './water-intro.js?v=restored-3';
 import {createFlightPath,createFlightDust} from './space-flight.js?v=space-5';
@@ -8,7 +8,6 @@ import {createGalaxy,createPlanet,createWarp} from './cinematic.js?v=space-5';
 import {bindExploreButton} from './explore-button.js?v=cinema-1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), gs=GSAP.gsap;
-const linkedSystem = systems.findIndex(system => location.hash === '#' + system.id);
 let mobile=innerWidth<701,index=0,overview=false,flying=false,opening=true,renderer,scene,camera,frames=0,paused=false,raf=0,lastFrame=0,flight=null,lastWheel=0,wheelDir=0,wheelMagnitude=0,certificateData=[];
 const meshes=[],labels=[],satellites=[],animated=[],dustUniforms=[],projected=new THREE.Vector3(),aim=new THREE.Vector3(),pose={x:0,y:1.5,z:14,tx:-3,ty:0,tz:0},pointer={x:0,y:0},launchUniform={value:1};
 let water=null,entering=false,warp=null;
@@ -118,13 +117,13 @@ function showFallback(){
   document.body.classList.add('fallback');
   document.body.classList.remove('is-loading', 'is-flying', 'has-water-frame', 'cover-settled');
   if (renderer) renderer.domElement.hidden = true;
-  if (entering) finishOpening(index);
+  if (entering) finishOpening();
   if (detailState) gs.set('.detail-layout', {opacity:1, scale:1, filter:'none'});
   gs.set('.story-inner', {opacity:1, y:0, filter:'none'});
   enableEntry();
   setStory();
 }
-function setStory(){const d=systems[index];document.body.style.setProperty('--station-accent', colors[index]);updateSectionLinks(d);$('#chapter').textContent=d.chapter;$('#headline').innerHTML=d.title;$('#description').innerHTML=d.description;$('#achievement').textContent=d.achievement;$('#footnote').innerHTML=d.footnote;$('#explore span').textContent=index===0?'认识我与协作方法':index===5?'联系我':index===1||index===2?'查看功能与成果':index===3?'研究与协作':'探索这个星系';$('#next-inline').hidden=index===5;$('#next-inline span').textContent=index===0?'浏览作品':'下一站';$('#planet-title').textContent=d.name;$('#planet-caption span:last-child').textContent='选择一颗星球，进入它的故事';$('#flight-label').textContent=overview?'全景预览':d.name;$('#flight-count').textContent=String(index+1).padStart(2,'0')+' / 06';$('#prev').disabled=!overview&&index===0;$('#next').disabled=!overview&&index===5;$('#flight-progress').style.transform='scaleX('+((index+1)/6)+')';$$('.route button').forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});$('#announcer').textContent=overview?'全景预览，选择星系进入':d.name;}
+function setStory(){const d=systems[index];document.body.style.setProperty('--station-accent', colors[index]);updateSectionLinks(d);$('#chapter').textContent=d.chapter;$('#headline').innerHTML=d.title;$('#description').innerHTML=d.description;$('#achievement').textContent=d.achievement;$('#footnote').innerHTML=d.footnote;$('#explore span').textContent=index===0?'了解创作起点':index===5?'查看联系方式':index===1?'查看项目':index===2?'查看交互原型':index===3?'了解研究':'查看竞赛记录';$('#next-inline').hidden=index===5;$('#next-inline span').textContent=index===0?'浏览作品':'下一站';$('#planet-title').textContent=d.name;$('#planet-caption span:last-child').textContent='选择星球，查看作品与过程';$('#flight-label').textContent=overview?'全景预览':d.name;$('#flight-count').textContent=String(index+1).padStart(2,'0')+' / 06';$('#prev').disabled=!overview&&index===0;$('#next').disabled=!overview&&index===5;$('#flight-progress').style.transform='scaleX('+((index+1)/6)+')';$$('.route button').forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});$('#announcer').textContent=overview?'全景预览，选择星系进入':d.name;}
 function finishFlight(){clearTransit();effects.phase=effects.bank=effects.fov=0;revealSystems(overview?-1:index);flying=false;document.body.classList.remove('is-flying');$('#flight-label').textContent=overview?'全景预览':systems[index].name;}
 function travel(target,wide){
  flight?.kill();clearTransit();gs.killTweensOf('.story-inner');flying=true;document.body.classList.add('is-flying');
@@ -146,7 +145,7 @@ function travel(target,wide){
 }
 function go(i){if($('#details').open||$('#proof').open||opening)return;i=clamp(i,0,5);if(flying||i===index&&!overview)return;index=i;overview=false;document.body.classList.remove('is-overview');$('#overview-copy').hidden=true;$('#story').hidden=false;$('#overview span').textContent='全景预览';$('#overview').setAttribute('aria-pressed','false');gs.set('.story-inner',{opacity:0,y:0,filter:'none'});setStory();history.replaceState(null,'','#'+systems[index].id);travel(destination(i),false);}
 function toggleOverview(){if(opening)return;if($('#details').open)return;if(overview){go(index);return;}overview=true;document.body.classList.add('is-overview');$('#story').hidden=true;$('#overview-copy').hidden=false;$('#overview span').textContent='返回近景';$('#overview').setAttribute('aria-pressed','true');setStory();travel(destination(index,true),true);}
-function finishOpening(destinationIndex = 0){
+function finishOpening(){
   flight?.kill();
   clearTransit();
   opening = false;
@@ -157,7 +156,7 @@ function finishOpening(destinationIndex = 0){
   document.body.classList.remove('is-opening', 'has-water-frame', 'cover-settled');
   $('#launch').hidden = true;
   $('#experience').inert = false;
-  index = destinationIndex;
+  index = 0;
   history.replaceState(null, '', '#' + systems[index].id);
   Object.assign(pose, destination(index));
   if (!fallback) revealSystems(index);
@@ -179,9 +178,9 @@ function openingSequence(){
 }
 function enterUniverse(){
   if (!opening || entering) return;
-  const requested = Math.max(0, linkedSystem);
-  if (reduced.matches || fallback || requested > 0 || !water?.info().imageReady) {
-    finishOpening(requested);
+  // Every new visit starts at home, regardless of a previous station in the URL.
+  if (reduced.matches || fallback || !water?.info().imageReady) {
+    finishOpening();
     return;
   }
   entering = true;
@@ -189,7 +188,7 @@ function enterUniverse(){
 
   const arrival = destination(0);
   Object.assign(pose, {...arrival, x:arrival.x + (mobile ? 1.5 : 3.4), y:arrival.y + 1.9, z:arrival.z + 9.5});
-  const cover = gs.timeline({onComplete: () => finishOpening(0)});
+  const cover = gs.timeline({onComplete: () => finishOpening()});
   flight = cover;
   cover.to('#launch', {opacity:0, duration:.65, ease:'power2.in'}, 0);
   cover.to(water.state, {exit:1, duration:2.5, ease:'power3.inOut'}, .09);
@@ -263,5 +262,5 @@ addEventListener('keydown', event => {
 addEventListener('pointermove',e=>{pointer.x=e.clientX/innerWidth-.5;pointer.y=.5-e.clientY/innerHeight;},{passive:true});
 addEventListener('resize',()=>{labelMetricsDirty=true;mobile=innerWidth<701;if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.2:1.6));camera.aspect=innerWidth/innerHeight;camera.fov=mobile?53:48;camera.updateProjectionMatrix();water?.resize();dustUniforms.forEach(u=>{if(u.uScale)u.uScale.value=innerHeight*(devicePixelRatio>1?1.2:1);});}satellites.forEach((sats,i)=>sats.forEach((sat,j)=>{sat.position.set(...satellitePosition(i,j));sat.userData.anchor.copy(sat.position);}));if(detailState)focusSatellite(detailState.i,detailState.j);else if(!opening&&!flying)Object.assign(pose,destination(index,overview));},{passive:true});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(paused){cancelAnimationFrame(raf);raf=0;}else start();});reduced.addEventListener('change',()=>{if(reduced.matches){if(opening){if(entering)finishOpening();return;}flight?.kill();Object.assign(pose,destination(index,overview));finishFlight();gs.set('.story-inner',{opacity:1,y:0,filter:'none'});if(detailState)focusSatellite(detailState.i,detailState.j);}});
-window.universe={enter:enterUniverse,go,overview:toggleOverview,skip:()=>finishOpening(),detail:openDetail,getState:()=>({version:'space-5',certificates:{ready:meshes[4]?.core.userData.ready||0,failed:meshes[4]?.core.userData.failed||[],cards:meshes[4]?.core.children.filter(c=>c.userData.certificateIndex!==undefined).map(c=>({index:c.userData.certificateIndex,visible:c.visible,ready:c.userData.ready,opacity:c.children[0]?.material.opacity,world:c.position.toArray()}))||[]},water:water?.info()||null,entering,detail:detailState?{i:detailState.i,j:detailState.j}:null,hover:interaction.strength,transition:{phase:effects.phase,bank:effects.bank,fov:effects.fov},index,overview,flying,opening,fallback,frames,position:{x:pose.x,y:pose.y,z:pose.z},systems:systems.length,renderer:renderer?.info.render.calls,resources:renderer?{...renderer.info.memory}:null,reveal:meshes.map(m=>Number(m.state.reveal.toFixed(3)))})};
+window.universe={enter:enterUniverse,go,overview:toggleOverview,skip:()=>finishOpening(),detail:openDetail,getState:()=>({version:'space-6',certificates:{ready:meshes[4]?.core.userData.ready||0,failed:meshes[4]?.core.userData.failed||[],cards:meshes[4]?.core.children.filter(c=>c.userData.certificateIndex!==undefined).map(c=>({index:c.userData.certificateIndex,visible:c.visible,ready:c.userData.ready,opacity:c.children[0]?.material.opacity,world:c.position.toArray()}))||[]},water:water?.info()||null,entering,detail:detailState?{i:detailState.i,j:detailState.j}:null,hover:interaction.strength,transition:{phase:effects.phase,bank:effects.bank,fov:effects.fov},index,overview,flying,opening,fallback,frames,position:{x:pose.x,y:pose.y,z:pose.z},systems:systems.length,renderer:renderer?.info.render.calls,resources:renderer?{...renderer.info.memory}:null,reveal:meshes.map(m=>Number(m.state.reveal.toFixed(3)))})};
 bindExploreButton();setStory();try{init3D();openingSequence();}catch(e){console.error(e);showFallback();}

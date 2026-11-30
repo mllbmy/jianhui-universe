@@ -1,4 +1,4 @@
-@font-face{font-family:CosmicSerif;src:url(assets/fonts/cinema-display.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:CosmicSerif;src:url(assets/fonts/cinema-display.woff2?v=space-6) format('woff2');font-weight:800;font-display:swap}
 :root{--display:CosmicSerif,CosmicText,serif;--side:clamp(24px,5vw,90px)}
 .signature>span:first-child,.cover-masthead span:first-child{font-family:Manrope,sans-serif;font-weight:700;letter-spacing:-.05em}
 .signature-cn{font-family:CosmicText,sans-serif}

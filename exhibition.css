@@ -1,5 +1,5 @@
 @font-face{font-family:CosmicDisplay;src:url('assets/fonts/zcool-display.woff2') format('woff2');font-display:swap;font-weight:400}
-@font-face{font-family:CosmicText;src:url('assets/fonts/noto-text.woff2') format('woff2');font-display:swap;font-weight:400}
+@font-face{font-family:CosmicText;src:url('assets/fonts/noto-text.woff2?v=space-6') format('woff2');font-display:swap;font-weight:400}
 :root{--display:CosmicDisplay,Manrope,sans-serif;--text:Manrope,CosmicText,sans-serif}
 html,body{font-family:var(--text)}h1,h2,.signature>span:first-child,.signature-cn{font-family:var(--display);font-weight:400!important;letter-spacing:.025em!important}
 .story h1{line-height:1.24;font-size:clamp(42px,5.4vw,82px);text-shadow:0 7px 30px #0008}.signature>span:first-child{font-size:29px;letter-spacing:.01em!important}.signature-cn{font-size:18px}
